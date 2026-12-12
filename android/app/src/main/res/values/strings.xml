@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Line Rush</string>
+    <string name="title_activity_main">Line Rush</string>
+    <string name="package_name">com.igorbrito.linerush</string>
+    <string name="custom_url_scheme">com.igorbrito.linerush</string>
+    <!-- ID de TESTE do Google. Antes de publicar, troque pelo ID do seu app no AdMob (ca-app-pub-XXXX~YYYY). -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+</resources>
