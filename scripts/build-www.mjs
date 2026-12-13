@@ -39,5 +39,25 @@ html = html
   .replace(/<link href="https:\/\/fonts\.googleapis\.com[^>]*>/, '<link rel="stylesheet" href="vendor/fonts/fonts.css">');
 
 if (/cdnjs|googleapis/.test(html)) throw new Error('Ainda há links externos no HTML');
+
+// IDs reais do AdMob (opcional): vêm de variáveis de ambiente, como os secrets do GitHub Actions.
+// Sem elas, o app usa os IDs de teste do Google.
+const { ADMOB_APP_ID, ADMOB_INTERSTITIAL, ADMOB_REWARDED } = process.env;
+if (ADMOB_INTERSTITIAL && ADMOB_REWARDED) {
+  const ids = /^ca-app-pub-\d+\/\d+$/;
+  if (!ids.test(ADMOB_INTERSTITIAL) || !ids.test(ADMOB_REWARDED)) throw new Error('IDs de bloco do AdMob inválidos');
+  html = html
+    .replace("interstitial:'ca-app-pub-3940256099942544/1033173712'", `interstitial:'${ADMOB_INTERSTITIAL}'`)
+    .replace("rewarded:'ca-app-pub-3940256099942544/5224354917'", `rewarded:'${ADMOB_REWARDED}'`)
+    .replace(/ test:true,/, ' test:false,');
+  console.log('AdMob: usando os blocos de anúncio reais');
+}
+if (ADMOB_APP_ID) {
+  if (!/^ca-app-pub-\d+~\d+$/.test(ADMOB_APP_ID)) throw new Error('ID do app AdMob inválido');
+  const strings = join(root, 'android/app/src/main/res/values/strings.xml');
+  const xml = readFileSync(strings, 'utf8').replace(/(<string name="admob_app_id">)[^<]*(<\/string>)/, `$1${ADMOB_APP_ID}$2`);
+  writeFileSync(strings, xml);
+  console.log('AdMob: ID do app real aplicado');
+}
 writeFileSync(join(www, 'index.html'), html);
 console.log('www/ gerado');
