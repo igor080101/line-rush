@@ -67,6 +67,7 @@ De **2 a 4 jogadores no mesmo celular**: cada um escolhe o veículo, desenha o s
 - **Turbo** recarregável, acionado por botão ou pela barra de espaço
 - **Retorno pós-corrida** com marcação das derrapagens na pista e dica personalizada
 - **Anúncios**: intersticial a cada 3 corridas e anúncio premiado com turbo extra
+- **Remover anúncios**: compra única pela Google Play, com restauração em outro aparelho
 - **Modo offline** no app Android, com Three.js e fontes dentro do pacote
 
 ## Arquitetura
@@ -138,6 +139,25 @@ O Android Studio abre com o projeto: escolha um emulador ou um celular com depur
 | `ADS.everyRaces` / `ADS.minGapSec` | `src/index.html` | Frequência do intersticial (padrão: 3 corridas e 90 s) |
 
 Não clique nos seus próprios anúncios reais: isso pode suspender a conta. Para testar no seu celular, cadastre-o como dispositivo de teste no AdMob.
+
+### Compra "Remover anúncios"
+
+Uma compra única, feita pelo Google Play Billing com o plugin [`@capgo/native-purchases`](https://github.com/Cap-go/capacitor-native-purchases), sem servidor próprio.
+
+- Remove os intersticiais. O anúncio premiado de +1 turbo continua disponível, porque só aparece quando o jogador escolhe assistir.
+- A compra fica salva no aparelho e é conferida na Google Play sempre que o jogo abre. O botão **Restaurar compra** recupera a compra num celular novo, na mesma conta do Google.
+- No navegador, a compra é simulada e nada é cobrado.
+
+| Configuração | Onde fica | Valor |
+|---|---|---|
+| ID do produto | `src/index.html` (`IAP.removeAds`) | `remover_anuncios` |
+
+Para ativar na loja:
+
+1. Envie pelo menos um build (`.aab`) com o plugin para uma faixa de teste. A Play Console só libera a criação de produtos depois disso.
+2. Configure um perfil de pagamentos na Play Console (Configurações > Perfil de pagamentos).
+3. Em **Monetizar > Produtos > Produtos no app**, crie um produto único com o ID `remover_anuncios`, defina o preço e ative-o.
+4. Para testar sem pagar, adicione sua conta em **Configurações > Teste de licença** e instale o app pela faixa de teste da Play (o APK instalado direto não consegue comprar).
 
 ## Publicar uma versão nova
 
