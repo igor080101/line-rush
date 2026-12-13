@@ -1,0 +1,101 @@
+# Gera o app Android do Line Rush nos servidores do GitHub.
+#
+# - Sempre gera um APK de teste (line-rush-teste.apk) para instalar direto no celular.
+# - Se os secrets de assinatura existirem, gera também o App Bundle assinado (line-rush.aab)
+#   para enviar à Google Play.
+#
+# Rodar: aba Actions > "Build Android" > Run workflow (ou criar uma tag v1.0.0).
+# Secrets (Settings > Secrets and variables > Actions): veja PUBLICAR.md.
+
+name: Build Android
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Nome da versão mostrado na loja (ex.: 1.0.0)"
+        required: true
+        default: "1.0.0"
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      # Cada envio à Google Play precisa de um versionCode maior que o anterior.
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: ${{ inputs.version_name || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Gerar o jogo e copiar para o Android
+        env:
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          ADMOB_INTERSTITIAL: ${{ secrets.ADMOB_INTERSTITIAL }}
+          ADMOB_REWARDED: ${{ secrets.ADMOB_REWARDED }}
+        run: |
+          npm run build
+          npx cap sync android
+
+      - name: APK de teste
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/line-rush-teste.apk"
+
+      - name: Preparar a chave de assinatura
+        if: env.HAS_KEY == 'true'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+
+      - name: App Bundle assinado (.aab) para a Google Play
+        if: env.HAS_KEY == 'true'
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/upload.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          ./gradlew --no-daemon bundleRelease
+          cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/line-rush.aab"
+
+      - name: Apagar a chave do servidor
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
+
+      - name: Aviso sem chave
+        if: env.HAS_KEY != 'true'
+        run: echo "::warning::Secrets de assinatura não configurados. Foi gerado só o APK de teste. Veja PUBLICAR.md."
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: line-rush-${{ env.VERSION_NAME }}-build${{ env.VERSION_CODE }}
+          path: |
+            ${{ runner.temp }}/line-rush-teste.apk
+            ${{ runner.temp }}/line-rush.aab
+          if-no-files-found: warn

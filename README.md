@@ -141,10 +141,12 @@ Não clique nos seus próprios anúncios reais: isso pode suspender a conta. Par
 
 ## Publicar uma versão nova
 
+O passo a passo completo, da chave de assinatura à Play Console, está em [`PUBLICAR.md`](PUBLICAR.md). O app é compilado pelo GitHub Actions (workflow **Build Android**), que gera um APK de teste e o `.aab` assinado para a loja.
+
 1. **Código:** altere `src/index.html` e rode `npm run sync` para copiar o jogo para o projeto Android.
-2. **Ícone e abertura:** coloque `assets/icon.png` (1024×1024) e `assets/splash.png` e rode `npx @capacitor/assets generate`.
+2. **Ícone e abertura:** as imagens-fonte ficam em `assets/` (`icon-only.png`, `icon-foreground.png`, `icon-background.png`, `splash.png`). Se trocar alguma, rode `npx @capacitor/assets generate --android --iconBackgroundColor '#14151a' --splashBackgroundColor '#14151a'`.
 3. **Anúncios:** troque os IDs de teste pelos reais e defina `ADS.test = false`.
-4. **Build:** aumente `versionCode` e `versionName` em `android/app/build.gradle` e gere o App Bundle assinado no Android Studio (Build > Generate Signed App Bundle). Guarde a chave `.jks` **fora** do repositório: sem ela não é possível atualizar o app.
+4. **Build:** rode o workflow **Build Android** na aba Actions informando a versão. O `versionCode` sobe sozinho a cada execução, e a assinatura vem dos secrets do repositório. Guarde a chave `.jks` **fora** do repositório: sem ela não é possível atualizar o app.
 5. **Google Play:** na primeira publicação, contas pessoais novas precisam de um teste fechado com 12 testadores por 14 dias seguidos. Preencha a ficha da loja, a classificação de conteúdo, o formulário de Segurança dos dados (o AdMob usa o ID de publicidade) e o link da política de privacidade (`PRIVACY.md`). Já existe outro app chamado "Line Rush": um título sugerido é **Line Rush: Draw & Race**.
 
 ## Estrutura do projeto
@@ -161,6 +163,10 @@ android/                 projeto Android Studio gerado pelo Capacitor
     AndroidManifest.xml  ID do AdMob e tela travada em retrato
     res/values/strings.xml  nome do app e admob_app_id
 docs/screenshots/        imagens deste README
+store/                   ícone 512, banner 1024×500 e capturas 1080×1920 para a Play Console
+assets/                  imagens-fonte do ícone e da tela de abertura do app
+.github/workflows/       build automático do APK e do App Bundle (android.yml)
+PUBLICAR.md              passo a passo da publicação na Google Play
 capacitor.config.json    appId com.igorbrito.linerush e nome "Line Rush"
 PRIVACY.md               rascunho da política de privacidade
 ```
@@ -206,7 +212,8 @@ Os autódromos ficam na lista `CIRCUITS` de `src/index.html`. Cada novo autódro
 
 ## Próximos passos
 
-- [ ] Ícone e identidade visual definitivos
+- [x] Ícone, tela de abertura e imagens da loja
+- [x] Build automático do App Bundle no GitHub Actions
 - [ ] Botão voltar do Android (`@capacitor/app`)
 - [ ] Compra "Remover anúncios" com Google Play Billing
 - [ ] Desafio por link: correr contra o traçado de um amigo
