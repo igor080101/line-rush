@@ -4,16 +4,16 @@
 
 **Jogo de corrida 3D em que você desenha o caminho com o dedo, e a velocidade do traço vira a velocidade do carro.**
 
-[Como funciona](#como-funciona) · [Rodar localmente](#rodar-localmente) · [Arquitetura](#arquitetura) · [Criar uma pista](#criar-uma-pista)
+[Como funciona](#como-funciona) · [Rodar localmente](#rodar-localmente) · [Arquitetura](#arquitetura) · [Criar um autódromo](#criar-um-autódromo)
 
 ![Three.js](https://img.shields.io/badge/Three.js-r128-16141A?logo=threedotjs&logoColor=white)
 ![Capacitor](https://img.shields.io/badge/Capacitor-9-16141A?logo=capacitor&logoColor=119EFF)
 ![Android](https://img.shields.io/badge/Android-8%2B-16141A?logo=android&logoColor=3DDC84)
 ![AdMob](https://img.shields.io/badge/An%C3%BAncios-AdMob-16141A?logo=googleadmob&logoColor=EA4335)
 
-<img src="docs/screenshots/01-menu.jpg" width="200" alt="Menu com a pista em 3D ao fundo">
-<img src="docs/screenshots/02-desenho.jpg" width="200" alt="Fase de desenho na Estrada do Canavial">
-<img src="docs/screenshots/04-serra-corrida.jpg" width="200" alt="Corrida com câmera atrás do carro na Serra das Araucárias">
+<img src="docs/screenshots/01-menu.jpg" width="200" alt="Menu da carreira com o autódromo em 3D ao fundo">
+<img src="docs/screenshots/02-autodromo.jpg" width="200" alt="Autódromo visto de cima na chuva, antes da largada">
+<img src="docs/screenshots/03-corrida.jpg" width="200" alt="Corrida com a câmera atrás do carro">
 
 </div>
 
@@ -23,33 +23,49 @@
 
 O DrawRace 2 (RedLynx, 2011) tinha uma das mecânicas mais originais dos jogos de corrida para celular: em vez de pilotar, você **desenhava a corrida inteira** antes da largada, e o carro seguia o traço. O jogo saiu das lojas e nada parecido ocupou esse espaço.
 
-O Line Rush recria essa ideia com pistas, veículos, física e arte próprios, em 3D e pensado para o celular: um jogo de **planejamento** em que vencer depende de saber onde frear e onde acelerar, e não de reflexo.
+O Line Rush recria essa ideia com autódromos, veículos, física e arte próprios, em 3D e pensado para o celular: um jogo de **planejamento** em que vencer depende de saber onde frear e onde acelerar, e não de reflexo.
 
 ## Como funciona
 
-Cada corrida tem duas voltas e três adversários, em quatro fases:
+Cada prova tem uma ou duas voltas, em quatro fases:
 
 | Fase | Etapa | O que o jogador faz | Como o jogo calcula |
 |:---:|---|---|---|
-| **1** | Desenhar | Arrasta o dedo a partir do carro e traça duas voltas | Velocidade do dedo em pixels por segundo, numa janela de 90 ms, convertida em fração da velocidade máxima do veículo |
+| **1** | Desenhar | Arrasta o dedo a partir do carro e traça as voltas | Velocidade do dedo em pixels por segundo, numa janela de 90 ms, convertida em fração da velocidade máxima do veículo |
 | **2** | Largada | Assiste à contagem regressiva; antes dela, pode ganhar +1 turbo com um anúncio | O traço é reamostrado a cada 4 unidades e suavizado para tirar o tremor da mão |
 | **3** | Correr | Usa o turbo e troca a câmera | A cada 1/120 s o carro busca a velocidade do traço; se v²·κ passar da aderência, derrapa e perde tempo |
-| **4** | Resultado | Vê a classificação, o recorde e onde derrapou | Uma dica é escolhida a partir das derrapagens, do tempo fora da estrada e da velocidade média do traço |
+| **4** | Resultado | Vê as estrelas, a classificação e onde derrapou | Uma dica é escolhida a partir das derrapagens, da brita, do tempo fora do asfalto e da velocidade média do traço |
 
-O traço fica colorido enquanto é desenhado: **grosso e amarelo** é devagar, **fino e vermelho** é rápido. Se o dedo sair demais da pista ou voltar no sentido contrário, o desenho pausa, e o jogador continua do fim da linha.
+O traço fica colorido enquanto é desenhado: **grosso e amarelo** é devagar, **fino e vermelho** é rápido. Placas **3, 2 e 1** na beira da pista avisam as curvas fortes. Fora do asfalto, a grama freia o carro e a **brita** freia ainda mais.
 
-São 5 pistas com cenários brasileiros: **Estrada do Canavial**, **Avenida da Orla**, **Dunas e Lagoas**, **Serra das Araucárias** (chuva e asfalto molhado) e **Metrópole à Noite**.
+### Carreira
+
+São **200 níveis** em 5 categorias: Novato, Amador, Profissional, Elite e Lenda. Cada categoria passa pelos 10 autódromos em 4 versões (normal, invertido, espelhado e os dois juntos) e alterna 4 tipos de prova:
+
+| Prova | Voltas | Rivais | Estrelas |
+|---|:---:|:---:|---|
+| Corrida | 2 | 3 | 1º lugar = ★★★, 2º = ★★, 3º = ★ |
+| Sprint | 1 | 3 | Igual à corrida |
+| Duelo | 2 | 1, mais forte | Vencer = ★★★ |
+| Contra o relógio | 1 | 0 | Três metas de tempo |
+
+Cada nível precisa de pelo menos uma estrela para liberar o próximo.
+
+### Multijogador
+
+De **2 a 4 jogadores no mesmo celular**: cada um escolhe o veículo, desenha o seu traço na sua vez (o do anterior fica escondido) e depois todos os carros correm juntos. Dá para escolher o autódromo e as versões invertida e espelhada.
 
 ## Funcionalidades
 
-- **Desenho com o dedo ou o mouse**, projetado no chão da cena 3D por raycasting
-- **Corrida em 3D** com câmera de perseguição ou visão da pista inteira
-- **5 veículos** com atributos diferentes: Kart, Buggy, Rali, Fórmula e Monstro
-- **Física de aderência** por piso: asfalto, terra, areia, grama molhada e calçada
-- **3 adversários** com velocidade calculada pela curvatura da pista e dificuldade crescente
+- **10 autódromos no estilo Fórmula 1**, com retas, grampos, chicanes e esses, cada um em 4 versões (40 traçados)
+- **Visual de autódromo**: zebras nas curvas, caixas de brita, barreiras de pneus, muretas, boxes, arquibancada, pórtico de largada e grid numerado
+- **5 ambientações** que mudam a física: dia, fim de tarde, deserto, noite com torres de luz e chuva com asfalto escorregadio
+- **Carreira com 200 níveis**, estrelas e desbloqueio progressivo
+- **Multijogador local** de 2 a 4 pessoas no mesmo aparelho
+- **5 veículos**: Kart, Buggy, Rali, Fórmula e Monstro
+- **3 rivais** com velocidade calculada pela curvatura da pista e dificuldade crescente
 - **Turbo** recarregável, acionado por botão ou pela barra de espaço
 - **Retorno pós-corrida** com marcação das derrapagens na pista e dica personalizada
-- **Recordes e medalhas** salvos no aparelho
 - **Anúncios**: intersticial a cada 3 corridas e anúncio premiado com turbo extra
 - **Modo offline** no app Android, com Three.js e fontes dentro do pacote
 
@@ -64,7 +80,19 @@ flowchart LR
   S -->|navegador| B[Anúncios simulados]
 ```
 
-O jogo inteiro está em um único arquivo HTML, sem framework e sem servidor. O Three.js desenha a cena; a lógica de pista, desenho, física e adversários roda em JavaScript puro. O Capacitor empacota esse HTML como app Android, e o plugin do AdMob só é usado quando o jogo detecta que está rodando no app.
+O jogo inteiro está em um único arquivo HTML, sem framework e sem servidor. O Three.js desenha a cena; a lógica de pista, desenho, física e rivais roda em JavaScript puro. O Capacitor empacota esse HTML como app Android, e o plugin do AdMob só é usado quando o jogo detecta que está rodando no app. O progresso da carreira fica no `localStorage` do aparelho.
+
+### Autódromos
+
+Cada autódromo é um polígono de vértices `[x, y, raio]` num espaço de 600×900. O jogo arredonda cada vértice com uma curva de raio constante, o que gera retas e curvas como as de um circuito real. Os 10 traçados foram escolhidos entre centenas de candidatos criados por um gerador, que descartava os que tinham trechos encostados ou curvas fechadas demais.
+
+A partir da linha central, o jogo calcula sozinho onde vão as zebras (curvas com raio menor que 170), as caixas de brita (lado de fora das curvas com raio menor que 105), as placas de frenagem, os boxes e a arquibancada (na reta principal, do lado com espaço livre).
+
+| Superfície | Aderência | Velocidade máxima |
+|---|---|---|
+| Asfalto | 100% (74% na chuva) | A do veículo |
+| Grama ou areia | 55% a 60% | Fração "fora da estrada" do veículo |
+| Brita | 50% | 55% da fração "fora da estrada" |
 
 ### Veículos
 
@@ -76,7 +104,7 @@ O jogo inteiro está em um único arquivo HTML, sem framework e sem servidor. O 
 | Fórmula | 470 | 590 | 1420 | 28% | 10% |
 | Monstro | 340 | 390 | 960 | 92% | 50% |
 
-Os valores ficam na constante `VEH` de `src/index.html`. "Fora da estrada" é a fração da velocidade máxima mantida fora do asfalto; a resistência reduz a perda de aderência em pisos como areia e asfalto molhado.
+Os valores ficam na constante `VEH` de `src/index.html`.
 
 ### Anúncios
 
@@ -123,9 +151,10 @@ Não clique nos seus próprios anúncios reais: isso pode suspender a conta. Par
 
 ```
 src/
-  index.html             o jogo completo: pistas, desenho, física, adversários, 3D, menu e anúncios
+  index.html             o jogo completo: autódromos, carreira, desenho, física, rivais, 3D, menu e anúncios
 scripts/
   build-www.mjs          gera www/ com Three.js e fontes locais (o app funciona offline)
+  gerar_circuitos.py     gera e valida candidatos a autódromo (python3 scripts/gerar_circuitos.py 0 2000)
 android/                 projeto Android Studio gerado pelo Capacitor
   app/build.gradle       versionCode e versionName
   app/src/main/
@@ -139,52 +168,50 @@ PRIVACY.md               rascunho da política de privacidade
 Dentro de `src/index.html`, as partes principais são:
 
 ```
-TRACKS, TH, VEH          dados das pistas, dos temas e dos veículos
-centerOf()               linha central da pista (Catmull-Rom centrípeta, amostrada a cada 4 unidades)
-paintTex()               textura do chão: estrada, zebras, faixas e linha de chegada
-PROPS                    cenário 3D de cada tema, com instancing
+CIRCUITS, ENV, VEH       autódromos, ambientações e veículos
+TIERS, level(n)          categorias e geração dos 200 níveis da carreira
+fillet(), makeCenter()   arredonda os vértices e monta a linha central (normal, invertida ou espelhada)
+computeZones()           zebras, brita, placas de frenagem e reta dos boxes
+paintTex(), buildProps() textura do asfalto e cenário 3D do autódromo
 makeCar()                modelos 3D dos veículos
 addPoint()               leitura do traço, velocidade e validação do caminho
-buildRace(), stepPlayer()  suavização do traço e física da corrida
-makeAI(), stepAI()       perfil de velocidade e movimento dos adversários
+buildRace(), stepRacer() suavização do traço e física da corrida, por superfície
+profile(), stepAI()      perfil de velocidade e movimento dos rivais
+beginTurn(), finishDraw()  vez de cada jogador no multijogador
 Ads                      AdMob no app e anúncios simulados no navegador
 ```
 
-## Criar uma pista
+## Criar um autódromo
 
-As pistas ficam na lista `TRACKS` de `src/index.html`; o visual de cada tema fica em `TH` (cores e física) e `PROPS` (objetos 3D).
+Os autódromos ficam na lista `CIRCUITS` de `src/index.html`. Cada novo autódromo entra automaticamente na carreira e no multijogador.
 
-1. Desenhe a pista como uma lista de pontos num espaço de 600×900, no sentido da corrida. O primeiro ponto é a linha de chegada.
-2. Deixe pelo menos 30 unidades de folga entre trechos vizinhos da estrada, descontada a largura. Pontos mais próximos geram curvas mais fechadas.
-3. Escolha um tema existente em `TH` ou crie um novo, com a sua função em `PROPS`.
-4. Ajuste `ai` até a pista ficar vencível: comece perto de 0,85 e suba aos poucos.
+1. Desenhe o traçado como um polígono no espaço de 600×900, no sentido horário da tela.
+2. O primeiro vértice deve ter raio `0` e ficar no meio da reta principal: é ali que ficam a linha de chegada, o grid, os boxes e a arquibancada.
+3. Deixe pelo menos 95 unidades entre trechos vizinhos da pista (a largura é 58) e mantenha o traçado entre 35 e 565 na horizontal e entre 35 e 865 na vertical.
+4. Use raios pequenos (30 a 40) para grampos e chicanes e raios grandes (120 a 160) para curvas rápidas. Curvas mais fechadas ganham brita e placas de frenagem sozinhas.
+5. Se adicionar ou remover autódromos, ajuste `level(n)`, que hoje distribui 10 autódromos por bloco de 10 níveis.
 
 | Campo | Descrição |
 |---|---|
 | `name` | Nome mostrado no menu e na corrida |
-| `th` | Tema: `cana`, `orla`, `dunas`, `serra` ou `metro` |
-| `w` | Largura da estrada (de 56 a 74 nas pistas atuais) |
-| `ai` | Habilidade dos adversários, como fração da velocidade ideal (de 0,80 a 0,94) |
-| `seed` | Semente do sorteio do cenário |
-| `lvl`, `tc` | Rótulo de dificuldade e a cor da etiqueta |
-| `pts` | Pontos de controle `[x, y]` da linha central |
+| `env` | Ambientação: `dia`, `tarde`, `chuva`, `noite` ou `deserto` |
+| `v` | Vértices `[x, y, raio]`; o raio arredonda a curva naquele ponto |
 
-| Campo do tema (`TH`) | Descrição |
+| Campo da ambientação (`ENV`) | Descrição |
 |---|---|
-| `ground`, `road`, `curbA`, `curbB`, `line`, `edgeLine` | Cores do chão, da estrada, das zebras e das faixas |
-| `roadGrip`, `offGrip` | Aderência no asfalto e fora dele (1 = seco) |
-| `offCap` | Fração da velocidade mantida fora da estrada |
+| `grass`, `grass2` | Cores do gramado e das faixas de corte |
 | `sky`, `fog`, `hemi`, `sun` | Céu, neblina e luzes |
-| `rain`, `night` | Ativa chuva ou a iluminação noturna |
+| `grip` | Aderência do asfalto (1 = seco) |
+| `rain`, `night`, `sand` | Ativa chuva, torres de luz ou deserto |
 
 ## Próximos passos
 
 - [ ] Ícone e identidade visual definitivos
 - [ ] Botão voltar do Android (`@capacitor/app`)
 - [ ] Compra "Remover anúncios" com Google Play Billing
+- [ ] Desafio por link: correr contra o traçado de um amigo
+- [ ] Liga online com ranking e desafios diários
 - [ ] Fantasma do melhor traçado para correr contra si mesmo
-- [ ] Modo para 2 jogadores no mesmo aparelho
-- [ ] Novas pistas e desafios diários
 
 ---
 
